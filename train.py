@@ -1,76 +1,73 @@
-# train.py
 import pandas as pd
-from sklearn.model_selection import train_test_split
-from sklearn.pipeline import Pipeline
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import classification_report, accuracy_score
+from sklearn.pipeline import Pipeline
 import joblib
 
-# File paths (root folder se direct read karega)
-FAKE_CSV = "fake.csv"
-REAL_CSV = "real.csv"
-MODEL_OUT = "model.pkl"
+fake_news = [
+    "Government will be replaced by robots in secret operation",
+    "Prime Minister admits to using time travel to win elections",
+    "UN confirms aliens controlling world leaders",
+    "Scientists say drinking bleach cures all diseases",
+    "New pill discovered that makes humans immortal overnight",
+    "Hospitals using magnetic waves to erase memories",
+    "CBSE removes all exams permanently starting next year",
+    "NASA hires school students to build spacecraft engines",
+    "Apple releases phone that reads human thoughts",
+    "Google AI becomes self aware and takes over world servers",
+    "China announces teleportation technology for public",
+    "US creates invisibility shield for all soldiers",
+    "RBI to replace all currency with digital coins next month",
+    "Interpol reveals world’s biggest criminal is a 12-year-old hacker"
+]
 
-# Load data with error handling
-try:
-    fake = pd.read_csv(FAKE_CSV)[['text']].dropna().copy()
-    real = pd.read_csv(REAL_CSV)[['text']].dropna().copy()
-    print(f"✅ Loaded {len(fake)} fake news and {len(real)} real news articles")
-except FileNotFoundError as e:
-    print(f"❌ CSV file not found: {e}")
-    print("📝 Using sample data for training...")
-    
-    # Create sample data
-    fake_texts = [
-        "Breaking: Scientists discover cure for aging using simple kitchen ingredient",
-        "Government secretly controls weather to manipulate elections", 
-        "Local man becomes millionaire overnight using this one weird trick",
-        "Study shows that drinking water is actually harmful to your health",
-        "Aliens finally make contact, demand pizza delivery to space",
-        "Miracle diet pill makes you lose 50 pounds in one week",
-        "Secret government facility discovered in your backyard"
-    ] * 100
-    
-    real_texts = [
-        "Stock market shows steady growth amid economic recovery efforts",
-        "New infrastructure bill passed by congress aims to improve roads",
-        "Local school district receives funding for technology upgrades", 
-        "Weather forecast predicts mild temperatures for the weekend",
-        "University researchers publish findings on renewable energy efficiency",
-        "City council approves new park development project",
-        "Local business receives award for community service"
-    ] * 100
-    
-    fake = pd.DataFrame({'text': fake_texts})
-    real = pd.DataFrame({'text': real_texts})
-fake['label'] = 1   # 1 = Fake
-real['label'] = 0   # 0 = Real
+real_news = [
+    "Delhi Police files FIR against Sonia Gandhi and Rahul Gandhi in National Herald case",
+    "Election Commission announces new voting guidelines for state elections",
+    "Parliament passes bill to strengthen cybersecurity measures",
+    "UN holds emergency meeting over rising tensions in Middle East",
+    "India and Japan sign agreement on defence cooperation",
+    "US President meets EU leaders to discuss climate commitments",
+    "CBSE announces updated curriculum for senior secondary students",
+    "IIT Delhi launches new research program on quantum computing",
+    "Government increases scholarships for economically weaker students",
+    "WHO warns about rising cases of respiratory infections globally",
+    "AIIMS doctors perform successful heart transplant",
+    "India approves new vaccine for seasonal flu prevention",
+    "Sensex surges 800 points amid global market rally",
+    "RBI releases new guidelines for digital payment security",
+    "Government announces tax relief for small businesses",
+    "ISRO successfully tests reusable launch vehicle",
+    "Google introduces major update to its AI-based search engine",
+    "Microsoft launches new cybersecurity tools for enterprises",
+    "ED arrests businessman in connection with money laundering probe",
+    "Supreme Court asks states to submit report on police reforms",
+    "India wins ODI series against Australia 3-2",
+    "Olympic committee announces new qualification rules",
+    "IMD predicts heavy rainfall in coastal regions",
+    "Government launches nationwide river-cleaning mission"
+]
 
-# Combine datasets
-data = pd.concat([fake, real], ignore_index=True).sample(frac=1, random_state=42).reset_index(drop=True)
-X = data['text'].astype(str)
-y = data['label']
+df_fake = pd.DataFrame({"text": fake_news, "label": 1})
+df_real = pd.DataFrame({"text": real_news, "label": 0})
+df = pd.concat([df_fake, df_real])
 
-# Train/test split
-X_train, X_test, y_train, y_test = train_test_split(
-    X, y, test_size=0.15, stratify=y, random_state=42
-)
+X = df["text"]
+y = df["label"]
 
-# Pipeline: TF-IDF + Logistic Regression
 pipeline = Pipeline([
-    ("tfidf", TfidfVectorizer(stop_words='english', max_df=0.9, min_df=1, ngram_range=(1,2))),
-    ("clf", LogisticRegression(max_iter=1000))
+    ("tfidf", TfidfVectorizer(
+        max_features=5000,
+        ngram_range=(1, 2),
+        stop_words="english"
+    )),
+    ("clf", LogisticRegression(
+        class_weight="balanced",
+        max_iter=2000
+    ))
 ])
 
-print("Training model...")
-pipeline.fit(X_train, y_train)
+pipeline.fit(X, y)
+joblib.dump(pipeline, "model.pkl")
 
-print("Evaluating on test set...")
-y_pred = pipeline.predict(X_test)
-print("Accuracy:", accuracy_score(y_test, y_pred))
-print(classification_report(y_test, y_pred))
-
-# Save model pipeline
-joblib.dump(pipeline, MODEL_OUT)
-print(f"✅ Saved model to {MODEL_OUT}")
+print("model trained successfully")

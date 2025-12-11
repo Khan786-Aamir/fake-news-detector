@@ -11,22 +11,19 @@
     <h1>📰 Fake News Detector</h1>
     <p>Type any news headline or article below and check if it's Fake or Real</p>
   </header>
-
   <main>
     <div class="card">
-      <form id="newsForm" onsubmit="return false;">
+      <form id="newsForm" autocomplete="off" onsubmit="return false;">
         <label for="newsInput">Enter News:</label>
-        <textarea id="newsInput" rows="6" placeholder="Please Enter Your News headline or article Here..."></textarea>
-        <button id="predictBtn" type="button">Predict</button>
+        <textarea id="newsInput" rows="6" placeholder="Please Enter Your News headline or article Here..." required></textarea>
+        <button id="predictBtn" type="button" aria-label="Predict whether news is fake or real">Predict</button>
         <div id="result"></div>
       </form>
     </div>
   </main>
-
   <footer>
-    <p>© 2025 Fake News Detector </p>
+    <p>© 2025 Fake News Detector</p>
   </footer>
-
   <script src="{{ url_for('static', filename='app.js') }}"></script>
 </body>
 </html>
